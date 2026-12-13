@@ -117,6 +117,20 @@ object Comparar {
         return (s * 100 / p.size).toInt()
     }
 
+    /** Resultado de comparar lo dicho con varias respuestas válidas. */
+    data class Mejor(val modelo: String, val oido: String, val palabras: List<Palabra>, val puntos: Int)
+
+    /** Entre varias respuestas correctas y varias transcripciones del reconocedor, elige la pareja más parecida. */
+    fun mejorModelo(modelos: List<String>, alternativas: List<String>): Mejor? {
+        var mejor: Mejor? = null
+        for (m in modelos) for (a in alternativas) {
+            val p = alinear(m, a)
+            val pts = puntos(p, false)
+            if (mejor == null || pts > mejor.puntos) mejor = Mejor(m, a, p, pts)
+        }
+        return mejor
+    }
+
     /** Elige, entre las alternativas del reconocedor, la que más se parece a la frase. */
     fun mejor(objetivo: String, alternativas: List<String>): Pair<String, List<Palabra>>? =
         alternativas.map { it to alinear(objetivo, it) }.maxByOrNull { puntos(it.second, false) }

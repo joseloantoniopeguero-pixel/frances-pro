@@ -77,15 +77,15 @@ fun App() {
     Column(Modifier.fillMaxSize().background(Fondo).systemBarsPadding().imePadding()) {
         Box(Modifier.weight(1f)) {
             when (tab) {
-                0 -> PantallaPronunciar()
-                1 -> PantallaDictado()
-                2 -> PantallaGramatica()
-                3 -> PantallaTrampas()
+                0 -> PantallaHablar()
+                1 -> PantallaPronunciar()
+                2 -> PantallaDictado()
+                3 -> PantallaGramaticaYTrampas()
                 else -> PantallaEscribir()
             }
         }
         NavigationBar(containerColor = Color.White) {
-            listOf("🎙️" to "Pronunciar", "✍️" to "Dictado", "📘" to "Gramática", "⚠️" to "Trampas", "✉️" to "Escribir").forEachIndexed { i, (ic, l) ->
+            listOf("🗣️" to "Hablar", "🎙️" to "Pronunciar", "✍️" to "Dictado", "📘" to "Gramática", "✉️" to "Escribir").forEachIndexed { i, (ic, l) ->
                 NavigationBarItem(
                     selected = tab == i, onClick = { tab = i },
                     icon = { Text(ic, fontSize = 20.sp) },
@@ -214,5 +214,19 @@ fun AvisoVoz() {
             Text("⚠️ Falta la voz francesa", color = Rojo, fontWeight = FontWeight.Bold)
             Text("Toca aquí e instala el idioma francés en la síntesis de voz de Google para escuchar las frases.", fontSize = 14.sp, color = Tinta)
         }
+    }
+}
+
+
+/** Gramática y Trampas comparten pestaña. */
+@Composable
+fun PantallaGramaticaYTrampas() {
+    var cual by rememberSaveable { mutableIntStateOf(0) }
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Chip("📘 Reglas", cual == 0) { cual = 0 }
+            Chip("⚠️ Trampas del español", cual == 1) { cual = 1 }
+        }
+        Box(Modifier.weight(1f)) { if (cual == 0) PantallaGramatica() else PantallaTrampas() }
     }
 }
