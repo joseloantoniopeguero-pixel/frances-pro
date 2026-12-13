@@ -55,8 +55,18 @@ data class Palabra(val texto: String, val estado: Int, val tuya: String?)
 object Comparar {
     private val puntuacion = Regex("[.,;:!?«»\"()…]")
 
+    /** El reconocedor de voz escribe cifras ("3", "2h"): se pasan a palabras para no marcarlas como error. */
+    private val numeros = mapOf(
+        "0" to "zéro", "1" to "un", "2" to "deux", "3" to "trois", "4" to "quatre", "5" to "cinq",
+        "6" to "six", "7" to "sept", "8" to "huit", "9" to "neuf", "10" to "dix", "11" to "onze",
+        "12" to "douze", "15" to "quinze", "20" to "vingt", "30" to "trente"
+    )
+    private val horas = Regex("(\\d+)\\s*h\\b")
+
+    /** Separa en palabras. Los guiones cuentan como separación ("rends-moi" = "rends moi"). */
     fun tokens(s: String): List<String> =
-        s.replace('’', '\'').replace(puntuacion, " ").split(Regex("\\s+")).filter { it.isNotBlank() }
+        s.replace('’', '\'').replace(horas, "$1 heures").replace(puntuacion, " ").replace('-', ' ')
+            .split(Regex("\\s+")).filter { it.isNotBlank() }.map { numeros[it] ?: it }
 
     fun sinAcentos(s: String): String =
         Normalizer.normalize(s, Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
